@@ -1,0 +1,210 @@
+<div class="container mt-5 mb-5">
+  <h2 class="section-title text-center mb-4"> Inscripcion a Cursos</h2>
+
+  <!-- Formulario -->
+  <div class="card form-card mx-auto mb-5">
+    <div class="card-header form-header">
+      <h5 class="m-0">{{ editandoIndex !== null ? ' Editar Inscripcion' : ' Nueva Inscripcion' }}</h5>
+    </div>
+    <div class="card-body">
+      <form (ngSubmit)="registrar()">
+        <div class="row g-3">
+
+          <!-- DNI -->
+          <div class="col-md-6">
+            <label for="dni" class="form-label">DNI</label>
+            <input
+              type="text"
+              class="form-control"
+              id="dni"
+              [(ngModel)]="dni"
+              name="dni"
+              placeholder="Ej: 12345678"
+              required
+            />
+          </div>
+
+          <!-- Email -->
+          <div class="col-md-6">
+            <label for="email" class="form-label">Email</label>
+            <input
+              type="email"
+              class="form-control"
+              id="email"
+              [(ngModel)]="email"
+              name="email"
+              placeholder="alumno@email.com"
+              required
+            />
+          </div>
+
+          <!-- Curso -->
+          <div class="col-md-6">
+            <label for="curso" class="form-label">Curso</label>
+            <input
+              type="text"
+              class="form-control"
+              id="curso"
+              [(ngModel)]="curso"
+              name="curso"
+              placeholder="Nombre del curso"
+              required
+            />
+          </div>
+
+          <!-- Precio -->
+          <div class="col-md-6">
+            <label for="precio" class="form-label">Precio del Curso ($)</label>
+            <input
+              type="number"
+              class="form-control"
+              id="precio"
+              [(ngModel)]="precio"
+              name="precio"
+              placeholder="0.00"
+              min="0"
+              required
+            />
+          </div>
+
+          <!-- Categoria Alumno (Desplegable) -->
+          <div class="col-md-6">
+            <label for="categoriaAlumno" class="form-label">Categoria del Alumno</label>
+            <select
+              class="form-select"
+              id="categoriaAlumno"
+              [(ngModel)]="categoriaAlumno"
+              name="categoriaAlumno"
+              required
+            >
+              <option [ngValue]="null" disabled>Seleccione una categoria...</option>
+              @for (cat of categorias; track cat.valor) {
+                <option [ngValue]="cat.valor">{{ cat.nombre }} ({{ cat.descuento }}% descuento)</option>
+              }
+            </select>
+          </div>
+
+          <!-- Precio Final (con ngIf / @if) -->
+          <div class="col-md-6 d-flex align-items-end">
+            @if (mostrarPrecioFinal()) {
+              <div class="precio-final-box w-100">
+                <label class="form-label">Precio Final</label>
+                <div class="precio-final-value">
+                  {{ calcularPrecioFinal() | currency:'USD':'symbol':'1.2-2' }}
+                  @if (obtenerDescuento() > 0) {
+                    <span class="badge bg-success ms-2">-{{ obtenerDescuento() }}%</span>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+
+        </div>
+
+        <!-- Botones -->
+        <div class="d-flex gap-2 mt-4">
+          <button
+            type="submit"
+            class="btn btn-registrar"
+            [disabled]="!formularioValido()"
+          >
+            {{ editandoIndex !== null ? 'ACTUALIZAR' : 'REGISTRAR' }}
+          </button>
+          @if (editandoIndex !== null) {
+            <button
+              type="button"
+              class="btn btn-cancelar"
+              (click)="limpiarFormulario()"
+            >
+              CANCELAR
+            </button>
+          }
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Tabla de Inscripciones -->
+  @if (inscripcionService.obtenerTodas().length > 0) {
+    <div class="card table-card mx-auto mb-4">
+      <div class="card-header table-header">
+        <h5 class="m-0">📋 Inscripciones Registradas</h5>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>DNI</th>
+                <th>Email</th>
+                <th>Curso</th>
+                <th>Categoria</th>
+                <th>Fecha</th>
+                <th>Precio Original</th>
+                <th>Precio Final</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (insc of inscripcionService.obtenerTodas(); track insc.dni + insc.curso; let i = $index) {
+                <tr>
+                  <td>{{ i + 1 }}</td>
+                  <td>{{ insc.dni }}</td>
+                  <td>{{ insc.email }}</td>
+                  <td>{{ insc.curso }}</td>
+                  <td>
+                    <span class="badge" [ngClass]="{
+                      'bg-primary': insc.categoriaAlumno === 1,
+                      'bg-info': insc.categoriaAlumno === 2,
+                      'bg-warning text-dark': insc.categoriaAlumno === 3
+                    }">
+                      {{ nombreCategoria(insc.categoriaAlumno) }}
+                    </span>
+                  </td>
+                  <td>{{ insc.fechaInscripcion | date:'dd/MM/yyyy' }}</td>
+                  <td>{{ insc.precio | currency:'USD':'symbol':'1.2-2' }}</td>
+                  <td class="fw-bold text-success">{{ insc.precioFinal | currency:'USD':'symbol':'1.2-2' }}</td>
+                  <td>
+                    <button class="btn btn-sm btn-outline-primary me-1" (click)="editar(i)" title="Editar">✏️</button>
+                    <button class="btn btn-sm btn-outline-danger" (click)="eliminar(i)" title="Eliminar">🗑️</button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Resumen -->
+    <div class="card resumen-card mx-auto">
+      <div class="card-header resumen-header">
+        <h5 class="m-0">📊 Resumen de Inscripciones</h5>
+      </div>
+      <div class="card-body">
+        <div class="row g-3">
+          @for (cat of categorias; track cat.valor) {
+            <div class="col-12 col-md-4">
+              <div class="resumen-item">
+                <h6>{{ cat.nombre }}</h6>
+                <p class="mb-1">
+                  Inscripciones: <strong>{{ inscripcionService.cantidadPorCategoria(cat.valor) }}</strong>
+                </p>
+                <p class="mb-0">
+                  Subtotal: <strong>{{ inscripcionService.totalPorCategoria(cat.valor) | currency:'USD':'symbol':'1.2-2' }}</strong>
+                </p>
+              </div>
+            </div>
+          }
+        </div>
+        <hr />
+        <div class="text-end">
+          <h4 class="total-general">
+            Total General: <strong>{{ inscripcionService.totalGeneral() | currency:'USD':'symbol':'1.2-2' }}</strong>
+          </h4>
+        </div>
+      </div>
+    </div>
+  }
+</div>

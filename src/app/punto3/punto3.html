@@ -1,0 +1,74 @@
+<div class="container mt-5 mb-5">
+  <h2 class="section-title text-center mb-4"> Juego de Memoria</h2>
+
+  <!-- Controles -->
+  <div class="d-flex justify-content-center gap-3 mb-3">
+    <button
+      class="btn btn-iniciar"
+      (click)="iniciar()"
+      [disabled]="juegoIniciado && !juegoTerminado"
+    >
+      INICIAR
+    </button>
+    <button
+      class="btn btn-intentar"
+      (click)="intentar()"
+      [disabled]="!juegoIniciado || juegoTerminado || esperandoIntento"
+    >
+      INTENTAR
+    </button>
+    <button
+      class="btn btn-reiniciar"
+      (click)="reiniciar()"
+    >
+      REINICIAR
+    </button>
+  </div>
+
+  <!-- Info -->
+  <div class="text-center mb-3">
+    <span class="badge bg-info fs-6 me-2">Intentos: {{ intentosRestantes }} / {{ intentosMaximos }}</span>
+    <span class="badge fs-6" [class]="victoria ? 'bg-success' : juegoTerminado ? 'bg-danger' : 'bg-secondary'">
+      {{ mensaje || 'Presiona INICIAR para jugar' }}
+    </span>
+  </div>
+
+  <!-- Tablero 4x3 -->
+  <div class="tablero mx-auto">
+    @for (carta of tablero; track carta.id) {
+      <div
+        class="carta-container"
+        (click)="voltearCarta(carta)"
+        [class.descubierta]="carta.descubierta || carta.emparejada"
+        [class.emparejada]="carta.emparejada"
+        [class.clickable]="esperandoIntento && !carta.descubierta && !carta.emparejada && !bloqueado"
+      >
+        <div class="carta-inner">
+          <!-- Frente (icono) -->
+          <div class="carta-frente">
+            <span class="carta-icono">{{ carta.icono }}</span>
+          </div>
+          <!-- Dorso (imagen neutral) -->
+          <div class="carta-dorso">
+            <img src="img/card_back.png" alt="Carta tapada" class="carta-back-img" />
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Mensaje de victoria / derrota -->
+  @if (juegoTerminado) {
+    <div class="text-center mt-4">
+      @if (victoria) {
+        <div class="alert alert-success fs-5 fw-bold game-alert">
+          🏆 ¡Felicidades! Completaste el juego con {{ intentosRestantes }} intentos restantes.
+        </div>
+      } @else {
+        <div class="alert alert-danger fs-5 fw-bold game-alert">
+          💀 ¡Se acabaron los intentos! Presiona REINICIAR para volver a jugar.
+        </div>
+      }
+    </div>
+  }
+</div>

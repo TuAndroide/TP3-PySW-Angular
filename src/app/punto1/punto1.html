@@ -1,0 +1,21 @@
+<div class="container mt-4">
+  <h2 class="text-center mb-3">Eventos disponibles</h2>
+
+  <div class="card mx-auto slide-card">
+    <div class="slide-wrapper">
+      @for (evento of [eventos[indiceActual]]; track indiceActual) {
+        <img
+          [src]="evento.img"
+          [alt]="evento.nombre"
+          class="card-img-top slide-fade"
+        />
+        <div class="slide-caption slide-fade">
+          <h5>{{ evento.nombre }}</h5>
+          <p>{{ evento.descripcion }}</p>
+        </div>
+      }
+      <button class="slide-arrow slide-arrow-left" (click)="retrasar()">&#10094;</button>
+      <button class="slide-arrow slide-arrow-right" (click)="adelantar()">&#10095;</button>
+    </div>
+  </div>
+</div>
